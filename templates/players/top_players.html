@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Classements des Joueurs - ISCAE{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">
+        <i class="fas fa-chart-bar"></i> Classements des Joueurs
+    </h1>
+    
+    <!-- Sélection de saison -->
+    {% if seasons %}
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="d-flex gap-2">
+                <select name="season_id" class="form-select" style="max-width: 300px;" onchange="this.form.submit()">
+                    <option value="">Choisir une saison...</option>
+                    {% for season in seasons %}
+                    <option value="{{ season.id }}" {% if current_season.id == season.id %}selected{% endif %}>
+                        {{ season.season_year }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Classement des buteurs -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-bullseye"></i> Top Buteurs</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Joueur</th>
+                                <th class="text-center">Buts</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in top_scorers %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>
+                                    <a href="{% url 'players:player_detail' slug=stat.player.common_name %}"
+                                       class="text-decoration-none">
+                                        {{ stat.player.common_name }}
+                                    </a>
+                                </td>
+                                <td class="text-center fw-bold">{{ stat.goals }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">Aucune donnée</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Classement des passeurs -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-hand-fist"></i> Top Passeurs</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Joueur</th>
+                                <th class="text-center">Passes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in top_assists %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>
+                                    <a href="{% url 'players:player_detail' slug=stat.player.common_name %}"
+                                       class="text-decoration-none">
+                                        {{ stat.player.common_name }}
+                                    </a>
+                                </td>
+                                <td class="text-center fw-bold">{{ stat.assists }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">Aucune donnée</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Meilleure défense et cartons -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-shield"></i> Meilleures Défenses (Tacles+Interceptions)</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Joueur</th>
+                                <th class="text-center">Tacles</th>
+                                <th class="text-center">Interceptions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in top_defense %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>
+                                    <a href="{% url 'players:player_detail' slug=stat.player.common_name %}"
+                                       class="text-decoration-none">
+                                        {{ stat.player.common_name }}
+                                    </a>
+                                </td>
+                                <td class="text-center">{{ stat.tackles }}</td>
+                                <td class="text-center">{{ stat.interceptions }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Aucune donnée</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cartons -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Cartons Jaunes</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Joueur</th>
+                                <th class="text-center">Cartons</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in yellow_cards %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>
+                                    <a href="{% url 'players:player_detail' slug=stat.player.common_name %}"
+                                       class="text-decoration-none">
+                                        {{ stat.player.common_name }}
+                                    </a>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-warning text-dark">{{ stat.yellow_cards }}</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">Aucune donnée</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Cartons rouges -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-ban"></i> Cartons Rouges</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Joueur</th>
+                                <th class="text-center">Cartons</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in red_cards %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>
+                                    <a href="{% url 'players:player_detail' slug=stat.player.common_name %}"
+                                       class="text-decoration-none">
+                                        {{ stat.player.common_name }}
+                                    </a>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-danger">{{ stat.red_cards }}</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">Aucune donnée</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

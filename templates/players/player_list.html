@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Joueurs ISCAE - Base de Données{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">
+        <i class="fas fa-database"></i> Base de Données des Joueurs ISCAE
+    </h1>
+    
+    <!-- Filtres -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Rechercher un joueur"
+                           value="{{ request.GET.search }}">
+                </div>
+                
+                <div class="col-md-3">
+                    <select name="team" class="form-select">
+                        <option value="">Toutes les équipes</option>
+                        {% for team in teams %}
+                        <option value="{{ team.id }}" 
+                                {% if request.GET.team|add:'0' == team.id|add:'0' %}selected{% endif %}>
+                            {{ team.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <select name="position" class="form-select">
+                        <option value="">Tous les postes</option>
+                        {% for pos_code, pos_name in positions %}
+                        <option value="{{ pos_code }}"
+                                {% if request.GET.position == pos_code %}selected{% endif %}>
+                            {{ pos_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter"></i> Filtrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Tableau des joueurs -->
+    {% if players %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Joueur</th>
+                    <th>Équipe</th>
+                    <th>Poste</th>
+                    <th class="text-center">Overall</th>
+                    <th class="text-center">ATT</th>
+                    <th class="text-center">DRI</th>
+                    <th class="text-center">DEF</th>
+                    <th class="text-center">PAS</th>
+                    <th class="text-center">PHY</th>
+                    <th class="text-center">GK</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in players %}
+                    <tr>
+                    <td>
+                        <a href="{% url 'players:player_detail' slug=player.common_name %}"
+                           class="text-decoration-none fw-bold">
+                            {{ player.common_name }}
+                        </a>
+                    </td>
+                    <td>{{ player.team.name }}</td>
+                    <td><span class="badge bg-info">{{ player.get_position_display }}</span></td>
+                    <td class="text-center">
+                        <span class="badge bg-success fs-6">{{ player.overall }}</span>
+                    </td>
+                    <td class="text-center">{{ player.attacking }}</td>
+                    <td class="text-center">{{ player.dribbling }}</td>
+                    <td class="text-center">{{ player.defending }}</td>
+                    <td class="text-center">{{ player.passing }}</td>
+                    <td class="text-center">{{ player.physicality }}</td>
+                    <td class="text-center">{{ player.goalkeeping }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav aria-label="Pagination Navigation">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">Première</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédent</a>
+            </li>
+            {% endif %}
+            
+            <li class="page-item active">
+                <span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Dernière</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="alert alert-info" role="alert">
+        <i class="fas fa-info-circle"></i> Aucun joueur trouvé.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

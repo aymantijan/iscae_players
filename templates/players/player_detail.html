@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ object.common_name }} - ISCAE Players{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <a href="{% url 'players:player_list' %}" class="btn btn-secondary mb-3">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+    
+                    <div class="row">
+                        <!-- Carte joueur (gauche) -->
+                        <div class="col-md-4 mb-4">
+                            <div class="card player-card">
+                                {% if object.image_url %}
+                                <img src="{{ object.image_url }}" class="card-img-top" alt="{{ object.common_name }}" style="object-fit: cover; height: 300px;">
+                                {% else %}
+                                <div class="bg-secondary text-white text-center py-5">
+                                    <i class="fas fa-user fa-4x"></i>
+                                </div>
+                                {% endif %}
+
+                                <div class="card-body text-center">
+                                    <h2>{{ object.common_name }}</h2>
+                                    <p class="text-muted mb-3">{{ object.team.name }}</p>
+
+                                    <!-- Note Globale -->
+                                    <div class="mb-3">
+                                        <div class="rating-badge bg-success text-white mx-auto mb-2">
+                                            {{ object.overall_rating }}
+                                        </div>
+                                        <p class="text-muted">Note Globale</p>
+                                    </div>
+
+                                    <!-- Infos de base -->
+                                    <div class="text-start fs-sm">
+                                        <p class="mb-2"><strong><i class="fas fa-futbol"></i> Poste:</strong> {{ object.get_position_display }}</p>
+                                        <p class="mb-2"><strong><i class="fas fa-shirt"></i> Numéro:</strong> {{ object.shirt_number }}</p>
+                                        <p class="mb-2"><strong><i class="fas fa-birthday-cake"></i> Âge:</strong> {{ object.get_age }} ans</p>
+                                        <p class="mb-2"><strong><i class="fas fa-globe"></i> Nationalité:</strong> {{ object.nationality }}</p>
+                                        <p class="mb-2"><strong><i class="fas fa-shoe-prints"></i> Pied fort:</strong> {{ object.get_preferred_foot_display }}</p>
+                                        <p class="mb-2"><strong><i class="fas fa-ruler"></i> Hauteur:</strong> {{ object.height_cm }} cm</p>
+                                        <p class="mb-0"><strong><i class="fas fa-weight"></i> Poids:</strong> {{ object.weight_kg }} kg</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Statistiques (droite) -->
+                        <div class="col-md-8">
+                            <!-- Attributs -->
+                            <div class="card player-card mb-4">
+                                <div class="card-header bg-dark text-white">
+                                    <h5 class="mb-0"><i class="fas fa-star"></i> Attributs</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <label class="fw-bold">ATT (Attaque)</label>
+                                <span>{{ object.attacking }}</span>
+                            </div>
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar bg-danger" style="width: {{ object.attacking }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <label class="fw-bold">DRI (Dribble)</label>
+                                <span>{{ object.dribbling }}</span>
+                            </div>
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar bg-warning" style="width: {{ object.dribbling }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <label class="fw-bold">DEF (Défense)</label>
+                                <span>{{ object.defending }}</span>
+                            </div>
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar bg-secondary" style="width: {{ object.defending }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <label class="fw-bold">PAS (Passe)</label>
+                                <span>{{ object.passing }}</span>
+                            </div>
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar bg-info" style="width: {{ object.passing }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <label class="fw-bold">PHY (Physique)</label>
+                                <span>{{ object.physicality }}</span>
+                            </div>
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar bg-primary" style="width: {{ object.physicality }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <label class="fw-bold">GK (Gardien)</label>
+                                <span>{{ object.goalkeeping }}</span>
+                            </div>
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar bg-success" style="width: {{ object.goalkeeping }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistiques saison -->
+            {% if current_stats %}
+            <div class="card player-card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Statistiques Saison Actuelle</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong><i class="fas fa-trophy"></i> Matchs:</strong> {{ current_stats.appearances }}</p>
+                            <p><strong><i class="fas fa-hourglass"></i> Minutes:</strong> {{ current_stats.minutes_played }}</p>
+                            <p><strong><i class="fas fa-bullseye"></i> Buts:</strong> <span class="badge bg-danger">{{ current_stats.goals }}</span></p>
+                            <p><strong><i class="fas fa-hand-fist"></i> Passes décisives:</strong> {{ current_stats.assists }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong><i class="fas fa-gun"></i> Tirs:</strong> {{ current_stats.shots }}</p>
+                            <p><strong><i class="fas fa-crosshairs"></i> Tirs cadrés:</strong> {{ current_stats.shots_on_target }}</p>
+                            <p><strong><i class="fas fa-percent"></i> Précision passe:</strong> <span class="badge bg-info">{{ current_stats.pass_accuracy }}%</span></p>
+                            <p><strong><i class="fas fa-shoe-prints"></i> Dribbles réussis:</strong> {{ current_stats.dribble_success }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Historique statistiques -->
+            {% if season_stats %}
+            <div class="card player-card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Historique des Saisons</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Saison</th>
+                                    <th>Matchs</th>
+                                    <th>Buts</th>
+                                    <th>Passes</th>
+                                    <th>Minutes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stats in season_stats %}
+                                <tr>
+                                    <td>{{ stats.season }}</td>
+                                    <td>{{ stats.appearances }}</td>
+                                    <td><strong>{{ stats.goals }}</strong></td>
+                                    <td>{{ stats.assists }}</td>
+                                    <td>{{ stats.minutes_played }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
